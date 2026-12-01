@@ -1371,7 +1371,7 @@ function isExtraVisible() { return document.getElementById('showExtra').checked;
 
 // ============ APP UPDATE (#31 アプリ内更新ボタン) ============
 // 表示用ビルド名。デプロイのたびに下の CACHE_NAME と一緒に上げる（設定パネルの「現在 …」に表示）。
-const APP_BUILD = '2026-12-01 v60';
+const APP_BUILD = '2026-12-01 v61';
 
 // 最新版に更新：数字(localStorage)は残したまま、アプリ本体キャッシュとSW登録だけ破棄して取り直す
 async function forceAppUpdate() {
@@ -3690,6 +3690,12 @@ function recalcAll() {
           const dPct55 = curPct55 - prePct55;
           const curRemain55 = target - curTotal55;
           const dRemain55 = curRemain55 - ps55.remain;
+          // v61: 前月の最終結果（目標日まで・その他収入を含む）－前月目標
+          const pf61 = getPrevSameDaySnapshot55(currentMonth, 31, goalDay);
+          const res61 = pf61.total + pf61.extra - pf61.target;
+          const resTxt61 = res61 < 0 ? `不足 ${yen55(res61)}` : (res61 > 0 ? `余剰 ${yen55(res61)}` : '過不足 ¥0');
+          const resColor61 = res61 < 0 ? 'var(--danger)' : 'var(--success)';
+          const resNote61 = res61 < 0 ? '不足を出した月との比較です' : '';
           const remainTxt55 = n => (n < 0 ? '余剰 ' : '') + yen55(n);
           const good55 = 'var(--success)', bad55 = 'var(--danger)';
           const sgn55 = (n, unit) => (n >= 0 ? '+' : '−') + (unit === 'pt' ? Math.abs(n).toFixed(1) + 'pt' : yen55(n));
@@ -3698,6 +3704,8 @@ function recalcAll() {
           cmpHtml55 =
             `<div style="margin-top:8px;padding-top:6px;border-top:1px solid var(--border);">` +
             `<div style="font-weight:700;opacity:0.95;font-size:15px;">前月の同じ日との比較（その他収入を除く）</div>` +
+            `<div style="margin-top:6px;font-weight:700;font-size:18px;color:${resColor61};">前月（${ps55.pm}月）の結果：${resTxt61}` +
+            `<span style="margin-left:10px;font-size:13px;font-weight:400;color:var(--text);opacity:0.75;">${resNote61 ? resNote61 + '／' : ''}その他収入を含む最終</span></div>` +
             `<table style="width:100%;max-width:680px;border-collapse:collapse;font-size:16px;margin-top:6px;">` +
             `<tr style="opacity:0.7;"><td style="${tl55}"></td><td style="${td55}">実績</td><td style="${td55}">達成率</td><td style="${td55}">あと（他を除く）</td></tr>` +
             `<tr><td style="${tl55}">前月 ${ps55.pm}/${ps55.asOf}</td><td style="${td55}">${yen55(ps55.total)}</td><td style="${td55}">${prePct55.toFixed(1)}%</td><td style="${td55}">${remainTxt55(ps55.remain)}</td></tr>` +
@@ -4633,7 +4641,7 @@ init();
   // --- Service Worker (inline via Blob URL) ---
   if ('serviceWorker' in navigator) {
     const swCode = `
-      const CACHE_NAME = 'delivery-dashboard-personal-v60';
+      const CACHE_NAME = 'delivery-dashboard-personal-v61';
       const OFFLINE_URL = './';
 
       self.addEventListener('install', function(event) {
