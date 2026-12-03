@@ -1371,7 +1371,7 @@ function isExtraVisible() { return document.getElementById('showExtra').checked;
 
 // ============ APP UPDATE (#31 アプリ内更新ボタン) ============
 // 表示用ビルド名。デプロイのたびに下の CACHE_NAME と一緒に上げる（設定パネルの「現在 …」に表示）。
-const APP_BUILD = '2026-12-03 v62';
+const APP_BUILD = '2026-12-03 v63';
 
 // 最新版に更新：数字(localStorage)は残したまま、アプリ本体キャッシュとSW登録だけ破棄して取り直す
 async function forceAppUpdate() {
@@ -3360,6 +3360,9 @@ function recalcAll() {
   const goalDay = md.payoutGoalDay || 0;
   const hasGoalDay = goalDay > 0;
   const endDay = hasGoalDay ? Math.min(goalDay, days) : days;
+  // v63: 目標日を過ぎたサイクルか（過ぎていれば、この先に走れる日は無い）
+  const startToday63 = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  const cycleEnded63 = hasGoalDay && !!goalDateCalc && goalDateCalc < startToday63;
 
   let futureHolidays, remainingDaysRaw;
   if (isCurrentMonth) {
@@ -3399,7 +3402,7 @@ function recalcAll() {
   if (hasGoalDay && target > 0) {
     const ahead34 = cycDiff >= 0;
     let tail34 = '';
-    if (!ahead34 && mainCutoffDay && mainCo34) {
+    if (!ahead34 && mainCutoffDay && mainCo34 && !cycleEnded63) {
       tail34 = mainCutoffPassed
         ? `（${mainCo34.name}の当月分は締切済み）`
         : `（${mainCo34.name}は ${curM}/${mainCutoffDay} までに上乗せ）`;
@@ -3419,7 +3422,7 @@ function recalcAll() {
   const todayInPrevSeg36 = !!cyc.hasPrevSeg && n36.getFullYear() === py36 && (n36.getMonth() + 1) === pm36;
   const dayCloseApplies36 = isCurrentMonth || todayInPrevSeg36;
   const dayClosed36 = dayCloseApplies36 && isDayClosed();
-  if (hasGoalDay && mainCutoffDay && !mainCutoffPassed) {
+  if (hasGoalDay && mainCutoffDay && !mainCutoffPassed && !cycleEnded63) {
     const now35 = new Date();
     const ty35 = now35.getFullYear(), tm35 = now35.getMonth() + 1, td35 = now35.getDate();
     const base35 = dayClosed36 ? td35 + 1 : td35;
@@ -3468,8 +3471,8 @@ function recalcAll() {
       daysUntilPayLabel = diff > 0 ? `あと${diff}日` : (diff === 0 ? '今日！' : '経過済');
       daysUntilPaySub = payDateStr;
     } else {
-      daysUntilPayLabel = payDateStr;
-      daysUntilPaySub = '';
+      daysUntilPayLabel = cycleEnded63 ? '経過済' : payDateStr;
+      daysUntilPaySub = cycleEnded63 ? payDateStr : '';
     }
   } else {
     daysUntilPayLabel = '未設定';
@@ -3627,7 +3630,7 @@ function recalcAll() {
     let paceText, paceColor;
     if (pct >= 100) {
       paceText = '🎉 達成'; paceColor = '#ffd700';
-    } else if (remainingWorkDays <= 0) {
+    } else if (cycleEnded63 || remainingWorkDays <= 0) {
       paceText = '❌ 未達'; paceColor = 'var(--danger)';
     } else if (remaining > 0 && effDenom <= 0) {
       // v57: 残りに有効稼働日が無い（残りが休日設定日だけ／締切後だけ）のに目標に届いていない＝未達。
@@ -4641,7 +4644,7 @@ init();
   // --- Service Worker (inline via Blob URL) ---
   if ('serviceWorker' in navigator) {
     const swCode = `
-      const CACHE_NAME = 'delivery-dashboard-personal-v62';
+      const CACHE_NAME = 'delivery-dashboard-personal-v63';
       const OFFLINE_URL = './';
 
       self.addEventListener('install', function(event) {
