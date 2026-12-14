@@ -665,6 +665,12 @@ input.count-input { font-size: 12px; padding: 4px 6px; text-align: right; font-f
 .floating-today-btn:active { transform: translateX(-50%) scale(0.95); }
 .hours-tap:focus, .dcal-hours:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 
+/* v64: 固定ボタン2つを横並び */
+.floating-actions { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 50; display: flex; gap: 10px; width: max-content; }
+.floating-actions .floating-today-btn { position: static; transform: none; padding: 0 20px; }
+.floating-actions .floating-today-btn:active { transform: scale(0.95); }
+.floating-actions .floating-living-btn { background: rgba(255, 184, 77, 0.94); box-shadow: 0 4px 16px rgba(255, 184, 77, 0.3), 0 2px 6px rgba(0, 0, 0, 0.3); }
+
 /* PC版：カード非表示 */
 .day-card { display: none; }
 
@@ -1177,7 +1183,10 @@ input.living-cal-in{width:100%;background:var(--surface2);border:1px solid var(-
 
 </div><!-- /#monthSlide -->
 
-<button class="floating-today-btn" onclick="scrollToToday()">📝 本日の入力</button>
+<div class="floating-actions">
+  <button class="floating-today-btn" onclick="scrollToToday()">📝 売上入力</button>
+  <button class="floating-today-btn floating-living-btn" onclick="scrollToLivingToday()">🍙 生活費入力</button>
+</div>
 <button class="scroll-top-btn" id="scrollTopBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="ページ上部へ">↑</button>
 
 <!-- Daily Result Modal -->
@@ -1371,7 +1380,7 @@ function isExtraVisible() { return document.getElementById('showExtra').checked;
 
 // ============ APP UPDATE (#31 アプリ内更新ボタン) ============
 // 表示用ビルド名。デプロイのたびに下の CACHE_NAME と一緒に上げる（設定パネルの「現在 …」に表示）。
-const APP_BUILD = '2026-12-03 v63';
+const APP_BUILD = '2026-12-14 v64';
 
 // 最新版に更新：数字(localStorage)は残したまま、アプリ本体キャッシュとSW登録だけ破棄して取り直す
 async function forceAppUpdate() {
@@ -4623,6 +4632,34 @@ function scrollToToday() {
   }, 50);
 }
 
+// v64: 生活費の当日入力欄へ飛ぶ
+function scrollToLivingToday() {
+  const today = new Date();
+  const todayMonth = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}`;
+  if (currentMonth !== todayMonth) {
+    currentMonth = todayMonth;
+    document.getElementById('monthSelector').value = currentMonth;
+    render();
+  }
+
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  const tab = document.querySelector('.tab[onclick*="living"]');
+  if (tab) tab.classList.add('active');
+  document.getElementById('tab-living').classList.add('active');
+  renderLiving();
+
+  const dateStr = `${todayMonth}-${String(today.getDate()).padStart(2, '0')}`;
+  setTimeout(() => {
+    selectLivingDate(dateStr, false);
+    const target = document.querySelector('.living-cal-in[data-date="' + dateStr + '"]');
+    if (target) {
+      target.closest('.living-cal-cell').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => target.focus(), 400);
+    }
+  }, 50);
+}
+
 // Scroll-to-top button visibility
 window.addEventListener('scroll', function() {
   const btn = document.getElementById('scrollTopBtn');
@@ -4644,7 +4681,7 @@ init();
   // --- Service Worker (inline via Blob URL) ---
   if ('serviceWorker' in navigator) {
     const swCode = `
-      const CACHE_NAME = 'delivery-dashboard-personal-v63';
+      const CACHE_NAME = 'delivery-dashboard-personal-v64';
       const OFFLINE_URL = './';
 
       self.addEventListener('install', function(event) {
