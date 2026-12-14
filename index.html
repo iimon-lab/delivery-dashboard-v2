@@ -1380,7 +1380,7 @@ function isExtraVisible() { return document.getElementById('showExtra').checked;
 
 // ============ APP UPDATE (#31 アプリ内更新ボタン) ============
 // 表示用ビルド名。デプロイのたびに下の CACHE_NAME と一緒に上げる（設定パネルの「現在 …」に表示）。
-const APP_BUILD = '2026-12-14 v64';
+const APP_BUILD = '2026-12-14 v65';
 
 // 最新版に更新：数字(localStorage)は残したまま、アプリ本体キャッシュとSW登録だけ破棄して取り直す
 async function forceAppUpdate() {
@@ -1960,23 +1960,9 @@ function toggleHoliday(day) {
     md.holidays.sort((a, b) => a - b);
   }
   renderHolidayCalendar();
-  updateDeliveryOffDays();
+  renderDeliveryRows(); // v65: カレンダー・テーブル・カードの休日表示をその場で描き直す
   recalcAll();
   saveData();
-}
-
-function updateDeliveryOffDays() {
-  const md = getMonthData();
-  const days = getDaysInMonth(currentMonth);
-  const rows = document.querySelectorAll('#inputRows .input-row');
-  for (let i = 0; i < rows.length && i < days; i++) {
-    const d = i + 1;
-    if (md.holidays.includes(d)) {
-      rows[i].classList.add('off-day');
-    } else {
-      rows[i].classList.remove('off-day');
-    }
-  }
 }
 
 // ============ TABS ============
@@ -4681,7 +4667,7 @@ init();
   // --- Service Worker (inline via Blob URL) ---
   if ('serviceWorker' in navigator) {
     const swCode = `
-      const CACHE_NAME = 'delivery-dashboard-personal-v64';
+      const CACHE_NAME = 'delivery-dashboard-personal-v65';
       const OFFLINE_URL = './';
 
       self.addEventListener('install', function(event) {
