@@ -916,6 +916,16 @@ input.living-cal-in{width:100%;background:var(--surface2);border:1px solid var(-
   .living-cal-cell input.living-cal-in{font-size:12px;padding:2px 3px;}
   .living-cal-cell .living-cal-diff{font-size:10px;min-height:12px;}
 }
+/* v66: 生活費カレンダーの列を均等固定にし、スマホ幅で金額が見切れないようにする */
+.living-cal-grid,.living-cal-weekrow{grid-template-columns:repeat(7,minmax(0,1fr));}
+.living-cal-cell{min-width:0;}
+.living-cal-cell input.living-cal-in{min-width:0;box-sizing:border-box;}
+@media (max-width:480px){
+  .living-cal-grid,.living-cal-weekrow{gap:3px;}
+  .living-cal-cell{padding:3px 2px 2px;gap:1px 2px;}
+  .living-cal-cell input.living-cal-in{font-size:10px;padding:2px 1px;letter-spacing:-0.3px;}
+  .living-cal-cell .living-cal-diff{font-size:9px;letter-spacing:-0.3px;}
+}
 
 /* ===== ライトモード（data-theme=light） ===== */
 :root[data-theme="light"]{
@@ -1380,7 +1390,7 @@ function isExtraVisible() { return document.getElementById('showExtra').checked;
 
 // ============ APP UPDATE (#31 アプリ内更新ボタン) ============
 // 表示用ビルド名。デプロイのたびに下の CACHE_NAME と一緒に上げる（設定パネルの「現在 …」に表示）。
-const APP_BUILD = '2026-12-14 v65';
+const APP_BUILD = '2026-12-16 v66';
 
 // 最新版に更新：数字(localStorage)は残したまま、アプリ本体キャッシュとSW登録だけ破棄して取り直す
 async function forceAppUpdate() {
@@ -4667,7 +4677,7 @@ init();
   // --- Service Worker (inline via Blob URL) ---
   if ('serviceWorker' in navigator) {
     const swCode = `
-      const CACHE_NAME = 'delivery-dashboard-personal-v65';
+      const CACHE_NAME = 'delivery-dashboard-personal-v66';
       const OFFLINE_URL = './';
 
       self.addEventListener('install', function(event) {
