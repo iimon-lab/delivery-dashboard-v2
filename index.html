@@ -1390,7 +1390,7 @@ function isExtraVisible() { return document.getElementById('showExtra').checked;
 
 // ============ APP UPDATE (#31 アプリ内更新ボタン) ============
 // 表示用ビルド名。デプロイのたびに下の CACHE_NAME と一緒に上げる（設定パネルの「現在 …」に表示）。
-const APP_BUILD = '2026-12-16 v66';
+const APP_BUILD = '2026-12-19 v67';
 
 // 最新版に更新：数字(localStorage)は残したまま、アプリ本体キャッシュとSW登録だけ破棄して取り直す
 async function forceAppUpdate() {
@@ -3465,6 +3465,17 @@ function recalcAll() {
   const avgPerDay = daysWorkedPlanned > 0 ? Math.round(deliveryPlanned / daysWorkedPlanned) : 0;
   const pct = target > 0 ? Math.min(999, Math.round(grandTotalEffective / target * 100)) : 0;
 
+  // v67: 遅れている時だけ「あとを埋めるのに実際に必要な日額（あと ÷ 有効残り日数）」を補助表示
+  let needLine67 = '';
+  if (hasGoalDay && target > 0 && remaining > 0 && !cycleEnded63 && cycDiff < 0) {
+    if (effDenom <= 0) {
+      needLine67 = '<div class="summary-sub" style="color:var(--danger)">⚠ 目標に間に合う稼働日が残っていません（今サイクルは目標に届かない見込み）</div>';
+    } else {
+      const hard67 = dailyNeeded > fixedDaily * 3;
+      needLine67 = `<div class="summary-sub" style="color:${hard67 ? 'var(--danger)' : 'var(--text-dim)'}">必要日額（あと ÷ 有効残り${effDenom.toFixed(1)}日） ¥${dailyNeeded.toLocaleString()}${hard67 ? '（目標到達は困難な水準）' : ''}</div>`;
+    }
+  }
+
   const payDate = getPaymentDate(currentMonth);
   let payDateStr = '未設定';
   let daysUntilPayLabel = '';
@@ -3601,6 +3612,7 @@ function recalcAll() {
       <div class="summary-value" style="color:var(--warning)">¥${todayTarget.toLocaleString()}</div>
       <div class="summary-sub">${todayTargetSub}</div>
       ${paceDiffLine}
+      ${needLine67}
       ${nextCycleCarry > 0 ? `<div class="summary-sub" style="color:var(--rocket)">⏭ 翌サイクルへ先取り ¥${nextCycleCarry.toLocaleString()}</div>` : ''}
       ${cutoffLabel ? `<div class="summary-sub" style="color:var(--text-dim)">⏱ 稼働締切 ${cutoffLabel}</div>` : ''}
       ${dayCloseApplies36 ? `<button class="dayclose-btn${dayClosed36 ? ' on' : ''}" onclick="toggleDayClose()">${dayClosed36 ? '✓ 本日は締め済み（戻す）' : '本日の稼働を終える'}</button>` : ''}
@@ -4677,7 +4689,7 @@ init();
   // --- Service Worker (inline via Blob URL) ---
   if ('serviceWorker' in navigator) {
     const swCode = `
-      const CACHE_NAME = 'delivery-dashboard-personal-v66';
+      const CACHE_NAME = 'delivery-dashboard-personal-v67';
       const OFFLINE_URL = './';
 
       self.addEventListener('install', function(event) {
