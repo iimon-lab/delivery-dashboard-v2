@@ -88,11 +88,13 @@ body { overflow-x: hidden; }
 }
 .month-nav-btn:hover { border-color: var(--rocket); color: var(--rocket); }
 .month-nav-btn:active { transform: scale(0.94); }
-/* v72: 日別配達売上の上下に置く月移動（PC幅のみ。スマホはスワイプ） */
-.dd-monthbar { display: none; justify-content: center; align-items: center; gap: 14px; margin: 10px 0 14px; }
-.dd-monthbar .dd-mnav { width: 46px; height: 38px; font-size: 15px; }
-.dd-monthbar .dd-mlabel { font-size: 17px; font-weight: 700; min-width: 120px; text-align: center; }
-@media (min-width: 700px) { .dd-monthbar { display: flex; } }
+/* v73: PC幅ではヘッダー（月ナビ・休日・設定ボタン）を画面上部に固定。既存のsticky要素はヘッダーの下に張り付く */
+@media (min-width: 700px) {
+  html { scroll-padding-top: var(--hdr-h, 0px); }
+  .header { position: sticky; top: 0; z-index: 60; background: var(--bg); margin: -16px -16px 24px; padding: 12px 16px 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+  #tab-delivery #deliveryHeader { top: var(--hdr-h, 0px); }
+  body .living-sel { top: var(--hdr-h, 0px); }
+}
 
 .btn {
   padding: 8px 16px; border: 1px solid var(--border); background: var(--surface); color: var(--text);
@@ -1149,11 +1151,6 @@ input.living-cal-in{width:100%;background:var(--surface2);border:1px solid var(-
 <div class="tab-content active" id="tab-delivery">
   <div class="input-section">
     <h2>📝 日別配達売上</h2>
-    <div class="dd-monthbar">
-      <button type="button" class="month-nav-btn dd-mnav" onclick="changeMonthBySwipe(-1)" title="前の月へ" aria-label="前の月へ">◀</button>
-      <span class="dd-mlabel" data-ddmonth></span>
-      <button type="button" class="month-nav-btn dd-mnav" onclick="changeMonthBySwipe(1)" title="次の月へ" aria-label="次の月へ">▶</button>
-    </div>
     <div class="dcal-viewtabs">
       <button type="button" class="dcal-vtab" id="dvTable" onclick="switchDeliveryView('table')">📋 テーブル</button>
       <button type="button" class="dcal-vtab active" id="dvCal" onclick="switchDeliveryView('calendar')">🗓 カレンダー</button>
@@ -1163,11 +1160,6 @@ input.living-cal-in{width:100%;background:var(--surface2);border:1px solid var(-
       <div id="inputRows"></div>
     </div>
     <div id="deliveryCalendarView"></div>
-    <div class="dd-monthbar">
-      <button type="button" class="month-nav-btn dd-mnav" onclick="changeMonthBySwipe(-1)" title="前の月へ" aria-label="前の月へ">◀</button>
-      <span class="dd-mlabel" data-ddmonth></span>
-      <button type="button" class="month-nav-btn dd-mnav" onclick="changeMonthBySwipe(1)" title="次の月へ" aria-label="次の月へ">▶</button>
-    </div>
   </div>
 
 </div>
@@ -1414,7 +1406,7 @@ function isExtraVisible() { return document.getElementById('showExtra').checked;
 
 // ============ APP UPDATE (#31 アプリ内更新ボタン) ============
 // 表示用ビルド名。デプロイのたびに下の CACHE_NAME と一緒に上げる（設定パネルの「現在 …」に表示）。
-const APP_BUILD = '2026-12-23 v72';
+const APP_BUILD = '2026-12-23 v73';
 
 // 最新版に更新：数字(localStorage)は残したまま、アプリ本体キャッシュとSW登録だけ破棄して取り直す
 async function forceAppUpdate() {
@@ -2472,7 +2464,7 @@ function formatDate(d) { return `${d.getMonth()+1}/${d.getDate()}(${DOW_JP[d.get
 // ============ RENDER ============
 function render() {
   const md = getMonthData();
-  (function(){ const p = currentMonth.split('-'); const t = p[0] + '年' + Number(p[1]) + '月'; document.querySelectorAll('[data-ddmonth]').forEach(function(e){ e.textContent = t; }); })();
+  (function(){ const hd = document.querySelector('.header'); const setH = function(){ if (hd) document.documentElement.style.setProperty('--hdr-h', hd.offsetHeight + 'px'); }; setH(); if (!window.__hdrBound) { window.__hdrBound = 1; window.addEventListener('resize', setH); } })();
   const wdi = document.getElementById('withdrawalDayInput');
   if (wdi) wdi.value = md.withdrawalDay || '';
   const gdi = document.getElementById('goalDayInput');
@@ -4715,7 +4707,7 @@ init();
   // --- Service Worker (inline via Blob URL) ---
   if ('serviceWorker' in navigator) {
     const swCode = `
-      const CACHE_NAME = 'delivery-dashboard-personal-v72';
+      const CACHE_NAME = 'delivery-dashboard-personal-v73';
       const OFFLINE_URL = './';
 
       self.addEventListener('install', function(event) {
