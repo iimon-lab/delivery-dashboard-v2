@@ -445,8 +445,8 @@ input.count-input { font-size: 12px; padding: 4px 6px; text-align: right; font-f
   .holiday-section{max-width:760px;margin-left:auto;margin-right:auto;}
   .holiday-calendar{gap:6px;}
   .holiday-cell{aspect-ratio:auto;height:clamp(44px,6.4vh,58px);font-size:16px;border-radius:9px;}
-  .holiday-cell.today{align-items:flex-end;padding-bottom:7px;box-sizing:border-box;}
-  .holiday-cell.today::before{top:4px;font-size:10px;}
+  .holiday-cell.today{align-items:flex-end;padding-bottom:5px;box-sizing:border-box;}
+  .holiday-cell.today::before{top:3px;font-size:9px;}
   .holiday-cell.holiday.part-payout::after{right:6px;bottom:6px;width:7px;height:7px;}
 }
 .holiday-legend-item { display: flex; align-items: center; gap: 5px; }
@@ -1399,7 +1399,7 @@ function isExtraVisible() { return document.getElementById('showExtra').checked;
 
 // ============ APP UPDATE (#31 アプリ内更新ボタン) ============
 // 表示用ビルド名。デプロイのたびに下の CACHE_NAME と一緒に上げる（設定パネルの「現在 …」に表示）。
-const APP_BUILD = '2026-12-23 v70';
+const APP_BUILD = '2026-12-23 v71';
 
 // 最新版に更新：数字(localStorage)は残したまま、アプリ本体キャッシュとSW登録だけ破棄して取り直す
 async function forceAppUpdate() {
@@ -1964,6 +1964,7 @@ function renderHolidayCalendar() {
   const remainingWorkDays = Math.max(0, remainingDays - futureHolidays);
 
   info.innerHTML = `
+    <div class="holiday-month" style="font-size:17px;font-weight:700;color:var(--text);">${y}年${m}月</div>
     <div>休日: <span class="val" style="color:var(--danger)">${holidayCount}日</span></div>
     <div>残り稼働日: <span class="val" style="color:var(--success)">${remainingWorkDays}日</span></div>
   `;
@@ -4698,7 +4699,7 @@ init();
   // --- Service Worker (inline via Blob URL) ---
   if ('serviceWorker' in navigator) {
     const swCode = `
-      const CACHE_NAME = 'delivery-dashboard-personal-v70';
+      const CACHE_NAME = 'delivery-dashboard-personal-v71';
       const OFFLINE_URL = './';
 
       self.addEventListener('install', function(event) {
