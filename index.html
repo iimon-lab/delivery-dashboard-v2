@@ -442,12 +442,12 @@ input.count-input { font-size: 12px; padding: 4px 6px; text-align: right; font-f
 .holiday-legend { font-size: 11px; color: var(--text-dim); margin-top: 10px; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
 /* v69: PC幅では休日設定セクションを最大620pxに絞って中央配置し、マスは高さ固定で見やすく（v68の横長で間延びした表示を作り直し） */
 @media (min-width:700px){
-  .holiday-section{max-width:620px;margin-left:auto;margin-right:auto;}
-  .holiday-calendar{gap:5px;}
-  .holiday-cell{aspect-ratio:auto;height:clamp(36px,5.2vh,48px);font-size:14px;border-radius:8px;}
-  .holiday-cell.today{align-items:flex-end;padding-bottom:5px;box-sizing:border-box;}
-  .holiday-cell.today::before{top:3px;font-size:9px;}
-  .holiday-cell.holiday.part-payout::after{right:5px;bottom:5px;width:6px;height:6px;}
+  .holiday-section{max-width:760px;margin-left:auto;margin-right:auto;}
+  .holiday-calendar{gap:6px;}
+  .holiday-cell{aspect-ratio:auto;height:clamp(44px,6.4vh,58px);font-size:16px;border-radius:9px;}
+  .holiday-cell.today{align-items:flex-end;padding-bottom:7px;box-sizing:border-box;}
+  .holiday-cell.today::before{top:4px;font-size:10px;}
+  .holiday-cell.holiday.part-payout::after{right:6px;bottom:6px;width:7px;height:7px;}
 }
 .holiday-legend-item { display: flex; align-items: center; gap: 5px; }
 .holiday-legend-swatch { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
@@ -1399,7 +1399,7 @@ function isExtraVisible() { return document.getElementById('showExtra').checked;
 
 // ============ APP UPDATE (#31 アプリ内更新ボタン) ============
 // 表示用ビルド名。デプロイのたびに下の CACHE_NAME と一緒に上げる（設定パネルの「現在 …」に表示）。
-const APP_BUILD = '2026-12-23 v69';
+const APP_BUILD = '2026-12-23 v70';
 
 // 最新版に更新：数字(localStorage)は残したまま、アプリ本体キャッシュとSW登録だけ破棄して取り直す
 async function forceAppUpdate() {
@@ -4698,7 +4698,7 @@ init();
   // --- Service Worker (inline via Blob URL) ---
   if ('serviceWorker' in navigator) {
     const swCode = `
-      const CACHE_NAME = 'delivery-dashboard-personal-v69';
+      const CACHE_NAME = 'delivery-dashboard-personal-v70';
       const OFFLINE_URL = './';
 
       self.addEventListener('install', function(event) {
