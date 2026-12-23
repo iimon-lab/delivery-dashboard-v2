@@ -1410,7 +1410,7 @@ function isExtraVisible() { return document.getElementById('showExtra').checked;
 
 // ============ APP UPDATE (#31 アプリ内更新ボタン) ============
 // 表示用ビルド名。デプロイのたびに下の CACHE_NAME と一緒に上げる（設定パネルの「現在 …」に表示）。
-const APP_BUILD = '2026-12-24 v76';
+const APP_BUILD = '2026-12-24 v77';
 
 // 最新版に更新：数字(localStorage)は残したまま、アプリ本体キャッシュとSW登録だけ破棄して取り直す
 async function forceAppUpdate() {
@@ -1680,7 +1680,7 @@ function renderExpenseItems() {
     <div class="expense-item">
       <input type="text" class="expense-name" lang="ja" value="${(item.name || '').replace(/"/g, '&quot;')}" placeholder="項目名"
         onchange="updateExpenseItem(${i}, 'name', this.value)">
-      <input type="text" inputmode="numeric" class="expense-amount" value="${item.amount ? Number(item.amount).toLocaleString() : ''}" placeholder="0"
+      <input type="text" inputmode="numeric" class="expense-amount" value="${item.amount ? Number(item.amount).toLocaleString() : ''}"
         onfocus="onExpenseFocus(this)" onblur="onExpenseBlur(this, ${i})"
         onkeydown="onExpenseAmountKeydown(event, this)">
       <span style="font-size:12px;color:var(--text-dim);white-space:nowrap;">円</span>
@@ -2534,7 +2534,7 @@ function renderDeliveryRows() {
         const cntPc = ((md.counts || {})[dd] || {})[co.id] || 0;
         return `<div class="co-cell"><input type="text" class="count-input" inputmode="numeric" placeholder="件数"
           data-day="${dd}" data-co="${co.id}" value="${cntPc ? cntPc : ''}" oninput="onCountInput(this)"
-          onfocus="onDailyFocus(this)" onkeydown="onDailyKeydown(event)"><input type="text" class="daily-input${isGrey ? ' no-payout-input' : ''}" inputmode="numeric" placeholder="0"
+          onfocus="onDailyFocus(this)" onkeydown="onDailyKeydown(event)"><input type="text" class="daily-input${isGrey ? ' no-payout-input' : ''}" inputmode="numeric"
           data-day="${dd}" data-co="${co.id}" data-type="daily"
           value="${dispVal}" oninput="onDailyInput(this)"
           onfocus="onDailyFocus(this)" onblur="onDailyBlur(this)"
@@ -2543,7 +2543,7 @@ function renderDeliveryRows() {
       <div class="hours-field">
         <div class="hours-tap${md.hours[dd] ? '' : ' empty'}" data-day="${dd}" tabindex="0" onkeydown="onHoursKeydown(event)" onclick="openDrumPicker('${dd}')">${md.hours[dd] ? Math.floor(md.hours[dd]/60)+':'+String(md.hours[dd]%60).padStart(2,'0') : '-'}</div>
       </div>
-      ${showGas ? `<input type="text" inputmode="numeric" class="daily-input" placeholder="0"
+      ${showGas ? `<input type="text" inputmode="numeric" class="daily-input"
         data-day="${dd}" data-type="gas"
         value="${md.gas[dd] ? md.gas[dd].toLocaleString() : ''}"
         oninput="onGasInput(this)"
@@ -2579,7 +2579,7 @@ function renderDeliveryRows() {
               data-day="${dd}" data-co="${co.id}"
               value="${(() => { const c = ((md.counts||{})[dd]||{})[co.id] || 0; return c ? c : ''; })()}"
               oninput="onCountInput(this)" onfocus="onDailyFocus(this)" onkeydown="onDailyKeydown(event)">
-            <input type="text" class="daily-input" inputmode="numeric" placeholder="0"
+            <input type="text" class="daily-input" inputmode="numeric"
               data-day="${dd}" data-co="${co.id}" data-type="daily"
               value="${(() => { const v = md.daily[dd][co.id] || 0; return v ? v.toLocaleString() : ''; })()}"
               oninput="onDailyInput(this)" onfocus="onDailyFocus(this)"
@@ -2596,7 +2596,7 @@ function renderDeliveryRows() {
         ${showGas ? `<div class="day-card-field">
           <span class="field-dot" style="background:var(--danger)"></span>
           <span class="field-label">ガソリン代</span>
-          <input type="text" class="daily-input" inputmode="numeric" placeholder="0"
+          <input type="text" class="daily-input" inputmode="numeric"
             data-day="${dd}" data-type="gas"
             value="${md.gas[dd] ? md.gas[dd].toLocaleString() : ''}"
             oninput="onGasInput(this)"
@@ -2700,7 +2700,7 @@ function renderDeliveryCalendar() {
       const raw = md.daily[dd][co.id] || 0;
       const disp = raw ? raw.toLocaleString() : '';
       inner += '<div class="dcal-row"><span class="dcal-lab" style="color:' + co.color + '">' + co.name + '</span>'
-        + '<input type="text" class="dcal-in daily-input" inputmode="numeric" placeholder="0" data-day="' + dd + '" data-co="' + co.id + '" data-type="daily" value="' + disp + '" oninput="onDailyInput(this)" onfocus="onDailyFocus(this)" onblur="onDailyBlur(this)" onkeydown="onDailyKeydown(event)"></div>';
+        + '<input type="text" class="dcal-in daily-input" inputmode="numeric" data-day="' + dd + '" data-co="' + co.id + '" data-type="daily" value="' + disp + '" oninput="onDailyInput(this)" onfocus="onDailyFocus(this)" onblur="onDailyBlur(this)" onkeydown="onDailyKeydown(event)"></div>';
     });
     if (rows.hours !== false) {
       const hv = md.hours[dd] ? (Math.floor(md.hours[dd] / 60) + ':' + String(md.hours[dd] % 60).padStart(2, '0')) : '-';
@@ -2710,7 +2710,7 @@ function renderDeliveryCalendar() {
     if (rows.gas) {
       const gv = md.gas[dd] ? md.gas[dd].toLocaleString() : '';
       inner += '<div class="dcal-row"><span class="dcal-lab" style="color:var(--warning)">⛽</span>'
-        + '<input type="text" class="dcal-in daily-input" inputmode="numeric" placeholder="0" data-day="' + dd + '" data-type="gas" value="' + gv + '" oninput="onGasInput(this)" onfocus="onDailyFocus(this)" onblur="onDailyBlur(this)" onkeydown="onDailyKeydown(event)" style="color:var(--danger)"></div>';
+        + '<input type="text" class="dcal-in daily-input" inputmode="numeric" data-day="' + dd + '" data-type="gas" value="' + gv + '" oninput="onGasInput(this)" onfocus="onDailyFocus(this)" onblur="onDailyBlur(this)" onkeydown="onDailyKeydown(event)" style="color:var(--danger)"></div>';
     }
     cells += '<div class="' + cls + '">' + inner + '</div>';
   }
@@ -2817,7 +2817,7 @@ function renderExtraIncome() {
       <h3><span class="payout-dot" style="background:${e.color}"></span>${e.name}</h3>
       <div class="side-input-row">
         <label>今月額</label>
-        <input type="text" inputmode="numeric" class="extra-amount" placeholder="0"
+        <input type="text" inputmode="numeric" class="extra-amount"
           value="${display}"
           data-extra-id="${e.id}"
           oninput="onExtraFixedInput('${e.id}', this.value)"
@@ -4712,7 +4712,7 @@ init();
   // --- Service Worker (inline via Blob URL) ---
   if ('serviceWorker' in navigator) {
     const swCode = `
-      const CACHE_NAME = 'delivery-dashboard-personal-v76';
+      const CACHE_NAME = 'delivery-dashboard-personal-v77';
       const OFFLINE_URL = './';
 
       self.addEventListener('install', function(event) {
