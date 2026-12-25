@@ -442,7 +442,8 @@ input.count-input { font-size: 12px; padding: 4px 6px; text-align: right; font-f
 .holiday-cell.sat-col { color: var(--rocket); }
 .holiday-cell.holiday.sun-col, .holiday-cell.holiday.sat-col { color: #fff; }
 .holiday-cell.no-payout { opacity: 0.35; background: #333; color: var(--text-dim); }
-.holiday-cell.no-payout.holiday { opacity: 0.3; background: #553333; }
+.holiday-cell.no-payout.holiday { opacity: 1; background: #6b2a35; color: #ffc9d0; border-color: var(--danger); }
+.holiday-cell.no-payout.holiday.today { border-color: var(--accent); }
 .holiday-cell.part-payout { background: #4a4327; color: #e8dcae; }
 /* v54: 休日設定は黄土色より優先して赤で表示。黄土色だった事実は右下の点で残す */
 .holiday-cell.holiday.part-payout { background: var(--danger); color: #fff; border-color: var(--danger); }
@@ -1137,6 +1138,7 @@ input.living-cal-in{width:100%;background:var(--surface2);border:1px solid var(-
     <div class="holiday-legend" id="holidayLegend">
       <div class="holiday-legend-item"><span class="holiday-legend-swatch" style="background:var(--danger);"></span>休日</div>
       <div class="holiday-legend-item"><span class="holiday-legend-swatch" style="background:#333;opacity:0.5;"></span>目標日までに振込なし</div>
+      <div class="holiday-legend-item"><span class="holiday-legend-swatch" style="background:#6b2a35;border:1px solid var(--danger);"></span>休日（振込なし）</div>
       <div class="holiday-legend-item"><span class="holiday-legend-swatch" style="background:#4a4327;"></span>一部の業者のみ振込が間に合う</div>
     </div>
   </div>
@@ -1410,7 +1412,7 @@ function isExtraVisible() { return document.getElementById('showExtra').checked;
 
 // ============ APP UPDATE (#31 アプリ内更新ボタン) ============
 // 表示用ビルド名。デプロイのたびに下の CACHE_NAME と一緒に上げる（設定パネルの「現在 …」に表示）。
-const APP_BUILD = '2026-12-24 v77';
+const APP_BUILD = '2026-12-25 v78';
 
 // 最新版に更新：数字(localStorage)は残したまま、アプリ本体キャッシュとSW登録だけ破棄して取り直す
 async function forceAppUpdate() {
@@ -4214,7 +4216,7 @@ function openDailyResult(dd) {
   const prevUnit = document.getElementById('drUnit');
   if (prevUnit) prevUnit.remove();
 
-  document.getElementById('drDate').textContent = dateStr;
+  document.getElementById('drDate').innerHTML = dateStr + (md.holidays.includes(d) ? '<span class="hol-tag" style="font-size:12px;margin-left:8px;">休日</span>' : '');
   document.getElementById('drItems').innerHTML = items.map(it => `
     <div class="dr-item">
       <div class="dr-item-name">
@@ -4712,7 +4714,7 @@ init();
   // --- Service Worker (inline via Blob URL) ---
   if ('serviceWorker' in navigator) {
     const swCode = `
-      const CACHE_NAME = 'delivery-dashboard-personal-v77';
+      const CACHE_NAME = 'delivery-dashboard-personal-v78';
       const OFFLINE_URL = './';
 
       self.addEventListener('install', function(event) {
